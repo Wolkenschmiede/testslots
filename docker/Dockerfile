@@ -3,9 +3,10 @@
 ARG PW=1.56.1
 FROM mcr.microsoft.com/playwright:v${PW}-noble
 
-# Werkzeuge für native Node-Module und git (Build-Stempel u. ä.); dbus-x11 für einen Session-Bus
+# Werkzeuge für native Node-Module und git (Build-Stempel u. ä.), dbus-x11 für einen Session-Bus,
+# x11vnc + noVNC zum Live-Zuschauen im Browser
 RUN apt-get update \
- && apt-get install -y --no-install-recommends build-essential python3 git xauth dbus-x11 \
+ && apt-get install -y --no-install-recommends build-essential python3 git xauth dbus-x11 x11vnc novnc python3-websockify \
  && rm -rf /var/lib/apt/lists/* \
  && git config --system --add safe.directory '*'
 

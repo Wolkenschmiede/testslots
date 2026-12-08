@@ -78,6 +78,24 @@ sequenceDiagram
 - **`run.sh`** builds the container image for the project's Playwright version the first time it is needed, mounts the worktree into the container, and runs the test command there. Each slot keeps its own Linux `node_modules` in a Docker volume.
 - **Quiet output:** without a GPU in the container (always the case with Docker Desktop on a Mac), GPU and D-Bus noise is filtered out. `CDT_VERBOSE=1` shows everything.
 
+## Watch tests live
+
+While a test runs, you can watch the app inside its container in your browser. At the start of every run,
+`run.sh` prints a line such as:
+
+```
+[testslots] zuschauen: http://localhost:6082/vnc.html?autoconnect=true&resize=scale&view_only=true
+```
+
+Open it and you see the virtual display of that slot: slot 1 on port 6081, slot 2 on 6082, and so on. The view is
+**read-only**, so a click can't disturb the test, and it is only reachable from your own computer. When the test ends,
+the container is removed and the view closes. Claude passes the link on to you when it starts a run.
+
+```mermaid
+flowchart LR
+    b["Your browser<br/>localhost:6082"] -- "view only" --> v["noVNC in slot 2"] --> x["virtual display<br/>app under test"]
+```
+
 ## Quick start
 
 **1. Install Docker Desktop** and give it enough memory under *Settings → Resources* (about 4 GB per slot that should run at the same time).
@@ -162,11 +180,13 @@ minutes: it builds the image and installs the slot's `node_modules`. After that 
 | `playwright` | detected | Playwright version for the image, read from `node_modules` or `package-lock.json` |
 | `slots` | `10` | How many tests may run at the same time on this computer |
 | `memory` | `4g` | Memory limit per container |
+| `viewPortBase` | `6080` | Live view of slot *n* is on port `viewPortBase + n` |
 
 | Environment variable | Effect |
 | :- | :- |
 | `CDT_LOCAL=1` | Run this command on the desktop as before, e.g. for tests that need macOS hardware |
 | `CDT_VERBOSE=1` | Show the full container output, including GPU and D-Bus messages |
+| `CDT_NO_VIEW=1` | Start this run without the live view |
 | `CDT_SLOTS`, `CDT_MEM` | Override `slots` and `memory` for one run |
 
 You can also start a run yourself from anywhere inside the project:
@@ -180,9 +200,10 @@ You can also start a run yourself from anywhere inside the project:
 
 Everything runs on your own machine. Testslots sends no data anywhere and collects nothing.
 
-- **Docker image:** `mcr.microsoft.com/playwright:v<version>-noble` from Microsoft's container registry, plus the Ubuntu packages `build-essential`, `python3`, `git`, `xauth` and `dbus-x11`, built locally as `testslots:pw-<version>`.
+- **Docker image:** `mcr.microsoft.com/playwright:v<version>-noble` from Microsoft's container registry, plus the Ubuntu packages `build-essential`, `python3`, `git`, `xauth`, `dbus-x11`, `x11vnc`, `novnc` and `python3-websockify`, built locally as `testslots:pw-<version>-r2`.
 - **Your project's dependencies:** installed inside the container with the project's own install command, from the registry your project uses, into one Docker volume per project and slot (`cdt-<project>-slot-<n>`).
 - **Your files:** the worktree is mounted into the container read-write, so the tests can run and write their results as they would on the desktop.
+- **Network:** during a run, the live view listens on `127.0.0.1:6081`-`6090` (one port per slot), reachable only from your own computer. If a port is taken, that run starts without a live view.
 - **Local state:** slot locks in `$TMPDIR/testslots-slots`.
 
 To clean up, remove the `testslots:pw-*` images and the `cdt-*` volumes in Docker Desktop.
@@ -197,7 +218,8 @@ To clean up, remove the `testslots:pw-*` images and the `cdt-*` volumes in Docke
 
 Testslots lässt GUI-, Electron- und Playwright-Tests, die Claude Code startet, in Docker-Containern auf einem virtuellen
 Bildschirm laufen statt auf deinem Desktop: Kein Fenster springt auf, und bis zu zehn Sessions testen parallel, jede in
-ihrem eigenen Slot. Eingeschaltet wird es pro Projekt mit `.docker-tests.json`. Mit `CDT_LOCAL=1` vor einem Befehl läuft
+ihrem eigenen Slot. Während ein Test läuft, kannst du im Browser live zuschauen (Slot 1: `localhost:6081`, Slot 2:
+`localhost:6082` usw.). Eingeschaltet wird es pro Projekt mit `.docker-tests.json`. Mit `CDT_LOCAL=1` vor einem Befehl läuft
 ein Test wie bisher auf dem Desktop.
 
 ## License

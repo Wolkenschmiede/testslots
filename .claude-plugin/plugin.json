@@ -1,7 +1,7 @@
 {
   "name": "testslots",
   "displayName": "Testslots",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Runs the GUI, Electron and Playwright tests that Claude Code starts in local Docker containers on a virtual display instead of your desktop - up to 10 sessions in parallel, no app window pops up. Claude Code only; needs Docker Desktop.",
   "author": {
     "name": "Wolkenschmiede"
