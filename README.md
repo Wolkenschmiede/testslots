@@ -103,10 +103,10 @@ flowchart LR
 **2. Install the plugin** in your shell:
 
 ```
-claude plugin install testslots --marketplace Wolkenschmiede/claude-docker-tests
+claude plugin install testslots --marketplace Wolkenschmiede/testslots
 ```
 
-Or inside Claude Code: `/plugin` → **Marketplaces** → add `Wolkenschmiede/claude-docker-tests` → **Discover** → **Testslots** → **Install**.
+Or inside Claude Code: `/plugin` → **Marketplaces** → add `Wolkenschmiede/testslots` → **Discover** → **Testslots** → **Install**.
 
 **3. Switch it on in your project.** Testslots only acts in projects that contain a file named `.docker-tests.json`
 in the Git root (the folder that holds `.git`). Two ways to create it:
