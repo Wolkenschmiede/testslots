@@ -90,18 +90,66 @@ claude plugin install testslots --marketplace Wolkenschmiede/claude-docker-tests
 
 Or inside Claude Code: `/plugin` → **Marketplaces** → add `Wolkenschmiede/claude-docker-tests` → **Discover** → **Testslots** → **Install**.
 
-**3. Switch it on in a project.** Run `/testslots:setup` in Claude Code, or create `.docker-tests.json` in the Git root yourself:
+**3. Switch it on in your project.** Testslots only acts in projects that contain a file named `.docker-tests.json`
+in the Git root (the folder that holds `.git`). Two ways to create it:
 
-```json
-{
-  "appDir": "app",
-  "install": "npm ci --no-audit --no-fund",
-  "lockFiles": ["package-lock.json"],
-  "intercept": ["playwright test", "test:playwright"]
-}
+- **Let Claude do it:** open Claude Code in the project and type `/testslots:setup`. Claude finds the right folder and writes the file.
+- **Or by hand**, depending on where your `package.json` lies:
+
+<table>
+<tr><th>Your repository looks like this</th><th>Put this in <code>.docker-tests.json</code></th></tr>
+<tr><td>
+
+```
+my-app/
+├── .git
+├── package.json
+└── tests/
 ```
 
-**4. Restart your Claude Code sessions** and ask Claude to run your tests. The first run takes a few minutes: it builds the image and installs the slot's `node_modules`. After that it is fast.
+</td><td>
+
+```json
+{}
+```
+
+All defaults fit: the app is in the Git root.
+
+</td></tr>
+<tr><td>
+
+```
+my-repo/
+├── .git
+├── docs/
+└── app/
+    ├── package.json
+    └── tests/
+```
+
+</td><td>
+
+```json
+{ "appDir": "app" }
+```
+
+`appDir` is the folder with the `package.json`.
+
+</td></tr>
+</table>
+
+Then commit the file, so every clone and every worktree has it:
+
+```
+git add .docker-tests.json && git commit -m "Run GUI tests in Docker (Testslots)"
+```
+
+The other keys are optional, see [Settings](#settings). The most common one is `intercept`: by default, commands
+containing `playwright test` or `test:playwright` go to Docker. If your project starts its GUI tests differently
+(for example `npm run e2e`), add that: `{ "intercept": ["playwright test", "npm run e2e"] }`.
+
+**4. Restart your Claude Code sessions** in that project and ask Claude to run your tests. The first run takes a few
+minutes: it builds the image and installs the slot's `node_modules`. After that it is fast.
 
 ## Settings
 
