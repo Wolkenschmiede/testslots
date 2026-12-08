@@ -1,10 +1,10 @@
 ---
 name: setup
-description: Richtet docker-tests in einem Projekt ein - legt .docker-tests.json an, damit GUI-/Electron-/Playwright-Tests in Docker-Slots statt auf dem Desktop laufen. Nur auf ausdrücklichen Wunsch des Nutzers.
+description: Richtet testslots in einem Projekt ein - legt .docker-tests.json an, damit GUI-/Electron-/Playwright-Tests in Docker-Slots statt auf dem Desktop laufen. Nur auf ausdrücklichen Wunsch des Nutzers.
 disable-model-invocation: true
 ---
 
-# docker-tests in diesem Projekt einrichten
+# testslots in diesem Projekt einrichten
 
 1. Den App-Ordner finden: der Ordner (relativ zur Git-Wurzel), dessen `package.json` Playwright (`playwright` oder `@playwright/test`) enthält. Meist `.`, bei VerseFlow `VerseFlow`.
 2. `.docker-tests.json` in der Git-Wurzel anlegen:

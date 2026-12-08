@@ -6,7 +6,7 @@ let conf = {}
 try {
     if (file) conf = JSON.parse(fs.readFileSync(file, "utf8"))
 } catch (error) {
-    console.error(`[docker-tests] ${file} ist kein gültiges JSON: ${error.message}`)
+    console.error(`[testslots] ${file} ist kein gültiges JSON: ${error.message}`)
     process.exit(4)
 }
 const value = conf[key]

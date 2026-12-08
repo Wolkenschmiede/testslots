@@ -1,11 +1,17 @@
 {
   "name": "wolkenschmiede",
-  "owner": { "name": "Wolkenschmiede" },
+  "owner": {
+    "name": "Wolkenschmiede"
+  },
+  "description": "Plugins von Wolkenschmiede für Claude Code",
   "plugins": [
     {
-      "name": "docker-tests",
-      "source": "./plugins/docker-tests",
-      "description": "GUI-/Electron-/Playwright-Tests von Claude Code in Docker-Slots statt auf dem Desktop - bis zu 10 parallel, kein Fenster springt auf."
+      "name": "testslots",
+      "source": "./",
+      "description": "Runs the GUI, Electron and Playwright tests that Claude Code starts in local Docker containers on a virtual display instead of your desktop - up to 10 sessions in parallel, no app window pops up. Claude Code only; needs Docker Desktop."
     }
-  ]
+  ],
+  "renames": {
+    "docker-tests": "testslots"
+  }
 }

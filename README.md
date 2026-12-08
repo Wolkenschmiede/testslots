@@ -1,40 +1,67 @@
-# docker-tests - Claude-Code-Plugin
+# Testslots - GUI tests in Docker for Claude Code
 
-GUI-, Electron- und Playwright-Tests, die Claude Code startet, laufen in Docker-Containern auf einem
-virtuellen Bildschirm statt auf deinem Desktop. Kein Fenster springt auf, und bis zu 10 Sessions
-(z. B. in getrennten Worktrees) testen gleichzeitig, jede in ihrem eigenen Slot.
+Testslots runs the GUI, Electron and Playwright tests that Claude Code starts in local Docker containers on a
+virtual display (Xvfb) instead of on your desktop. No app window pops up while you work, and up to ten Claude Code
+sessions - for example one per Git worktree - can test at the same time, each in its own slot.
 
-## So funktioniert es
+**Claude Code only.** The plugin needs a local shell and Docker Desktop. It does nothing in Claude chat or Cowork.
 
-- **Einstellung pro Projekt:** `.docker-tests.json` in der Git-Wurzel. Ohne diese Datei tut das Plugin nichts.
-- **Beim Start einer Session** erfährt Claude, dass hier in Docker getestet wird und mit welchem Befehl.
-- **Vor jedem Shell-Befehl** prüft ein Hook, ob es ein GUI-Test ist (`intercept`). Wenn ja, wird der direkte
-  Aufruf abgelehnt und Claude auf `run.sh` verwiesen. `CDT_LOCAL=1` vor dem Befehl erzwingt einen Lauf auf dem Desktop.
-- **`run.sh`** sucht einen freien Slot (1-10), baut beim ersten Mal das Image passend zur Playwright-Version
-  des Projekts, hängt den Worktree unter demselben Pfad in den Container und startet den Befehl auf Xvfb.
-  Jeder Slot hat eigene Linux-`node_modules` (neu installiert nur, wenn sich die Lock-Dateien ändern).
-- Ohne Grafikkarte (immer bei Docker Desktop auf dem Mac) werden GPU-/D-Bus-Meldungen ausgeblendet; `CDT_VERBOSE=1` zeigt alles.
+## How it works
 
-## Voraussetzungen
+- **Per-project opt-in:** a `.docker-tests.json` file in the Git root switches the plugin on. Without it, the plugin does nothing.
+- **Session start hook:** tells Claude that GUI tests in this project run in Docker and which command to use.
+- **Pre-tool-use hook (Bash):** when Claude is about to run a command that matches `intercept` (for example `playwright test`),
+  the hook declines it and points Claude to `scripts/run.sh`. Prefixing a command with `CDT_LOCAL=1` runs it on the desktop as before.
+- **`scripts/run.sh`** takes a free slot (1-10, a lock folder in your temp directory), builds the container image for the
+  project's Playwright version the first time it is needed, mounts the worktree into the container at the same path, and runs
+  the test command there on Xvfb. Each slot keeps its own Linux `node_modules` in a Docker volume and reinstalls only when the
+  project's lock files change.
+- Without a GPU in the container (always the case with Docker Desktop on a Mac), GPU and D-Bus noise is filtered from the output;
+  `CDT_VERBOSE=1` shows everything.
 
-Docker Desktop (unter *Resources* genug Speicher: pro Slot 4 GB), Node.js, Git.
+## What it runs, downloads and stores
 
-## Ausprobieren ohne Installation
+Everything runs on your own machine. The plugin sends no data anywhere and collects nothing.
+
+- **Docker image:** `mcr.microsoft.com/playwright:v<version>-noble` from Microsoft's container registry, plus Ubuntu packages
+  (`build-essential`, `python3`, `git`, `xauth`, `dbus-x11`) from the Ubuntu package mirrors, built locally as `testslots:pw-<version>`.
+- **Your project's dependencies:** installed inside the container with the project's own install command (default `npm ci`)
+  from the registry your project uses, into a Docker volume per project and slot (`cdt-<project>-slot-<n>`).
+- **Files:** your worktree is mounted into the container read-write so the tests can run and write their results, as they would on the desktop.
+- **Local state:** slot locks in `$TMPDIR/testslots-slots`.
+
+## Requirements
+
+Docker Desktop (enough memory under *Resources*: about 4 GB per slot), Node.js and Git.
+
+## Setup in a project
+
+Run `/testslots:setup` in Claude Code, or create `.docker-tests.json` in the Git root yourself:
+
+```json
+{
+  "appDir": "app",
+  "install": "npm ci --no-audit --no-fund",
+  "lockFiles": ["package-lock.json"],
+  "intercept": ["playwright test", "test:playwright"]
+}
+```
+
+Optional keys: `playwright` (version, detected automatically otherwise), `slots` (default 10), `memory` (default `4g`).
+
+## Install
 
 ```
-claude --plugin-dir /pfad/zu/claude-docker-tests/plugins/docker-tests
+claude plugin install testslots --marketplace Wolkenschmiede/claude-docker-tests
 ```
 
-## Installieren (für alle)
+## Limits
 
-```
-/plugin marketplace add Wolkenschmiede/claude-docker-tests
-/plugin install docker-tests@wolkenschmiede
-```
+The tests run against the Linux build of your app. Anything platform-specific (a packaged macOS app, video or audio hardware,
+the macOS menu bar) still needs a run on the desktop: prefix the command with `CDT_LOCAL=1`.
 
-Danach im Projekt `/docker-tests:setup` aufrufen oder `.docker-tests.json` selbst anlegen.
+## Kurz auf Deutsch
 
-## Grenzen
-
-Getestet wird die Linux-Version der App. Mac-spezifisches (gepacktes `.app`, NDI, Blackmagic, Audio-Hardware,
-Menüleiste) braucht weiterhin einen Lauf auf dem Mac: `CDT_LOCAL=1`.
+Testslots lässt GUI-, Electron- und Playwright-Tests, die Claude Code startet, in Docker-Containern auf einem virtuellen
+Bildschirm laufen statt auf deinem Desktop: kein Fenster springt auf, bis zu zehn Sessions testen parallel. Eingeschaltet wird es
+pro Projekt mit `.docker-tests.json`; `CDT_LOCAL=1` vor einem Befehl testet wie bisher auf dem Desktop.

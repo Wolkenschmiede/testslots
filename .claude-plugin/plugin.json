@@ -1,0 +1,21 @@
+{
+  "name": "testslots",
+  "displayName": "Testslots",
+  "version": "0.2.0",
+  "description": "Runs the GUI, Electron and Playwright tests that Claude Code starts in local Docker containers on a virtual display instead of your desktop - up to 10 sessions in parallel, no app window pops up. Claude Code only; needs Docker Desktop.",
+  "author": {
+    "name": "Wolkenschmiede"
+  },
+  "homepage": "https://github.com/Wolkenschmiede/claude-docker-tests",
+  "repository": "https://github.com/Wolkenschmiede/claude-docker-tests",
+  "license": "MIT",
+  "keywords": [
+    "docker",
+    "playwright",
+    "electron",
+    "testing",
+    "xvfb",
+    "worktrees"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}

@@ -19,7 +19,7 @@ process.stdin.on("end", () => {
     } catch {
         return
     }
-    if (!command || /\bCDT_LOCAL=1\b/.test(command) || command.includes("/scripts/run.sh") || command.includes("docker-tests")) return
+    if (!command || /\bCDT_LOCAL=1\b/.test(command) || command.includes("/scripts/run.sh")) return
     const patterns = (config.intercept && config.intercept.length ? config.intercept : ["playwright test", "test:playwright"]).map((source) => new RegExp(source))
     if (!patterns.some((pattern) => pattern.test(command))) return
 
@@ -29,11 +29,11 @@ process.stdin.on("end", () => {
     try {
         execFileSync("docker", ["info"], { stdio: "ignore", timeout: 8000 })
         reason =
-            `In diesem Projekt laufen GUI-Tests in Docker (Plugin docker-tests), damit sich auf dem Desktop kein Fenster öffnet und mehrere Sessions parallel testen können. ` +
-            `Führe den Test stattdessen so aus (von irgendwo im Projekt/Worktree; der Befehl läuft im App-Ordner "${appDir}"): ${run} <testbefehl>, z. B. ${run} npx playwright test … ; mehrere Befehle: ${run} bash -c "… && …" (kein cd in den App-Ordner nötig). ` +
+            `In diesem Projekt laufen GUI-Tests in Docker (Plugin testslots), damit sich auf dem Desktop kein Fenster öffnet und mehrere Sessions parallel testen können. ` +
+            `Führe den Test stattdessen so aus (von irgendwo im Projekt/Worktree; der Befehl läuft im App-Ordner "${appDir}"): ${run} <testbefehl>, also derselbe Testbefehl, nur mit ${run} davor; mehrere Befehle: ${run} bash -c "… && …" (kein cd in den App-Ordner nötig). ` +
             `Nur wenn der Test echte Mac-Hardware oder das gepackte Mac-Programm braucht (NDI, Blackmagic, Audio-Geräte, .app), den ursprünglichen Befehl mit CDT_LOCAL=1 davor ausführen.`
     } catch {
-        reason = `Docker läuft nicht - GUI-Tests sollen in diesem Projekt in Docker laufen (Plugin docker-tests). Bitte den Nutzer, Docker Desktop zu starten, und dann ${run} <testbefehl> verwenden. Nur wenn der Nutzer ausdrücklich einen Lauf auf dem Desktop will: CDT_LOCAL=1 vor den Befehl.`
+        reason = `Docker läuft nicht - GUI-Tests sollen in diesem Projekt in Docker laufen (Plugin testslots). Bitte den Nutzer, Docker Desktop zu starten, und dann ${run} <testbefehl> verwenden. Nur wenn der Nutzer ausdrücklich einen Lauf auf dem Desktop will: CDT_LOCAL=1 vor den Befehl.`
     }
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }))
 })

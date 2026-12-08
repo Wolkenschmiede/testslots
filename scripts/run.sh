@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# docker-tests: führt einen Testbefehl in einem freien Docker-Slot aus - GUI-Tests laufen auf einem
+# testslots: führt einen Testbefehl in einem freien Docker-Slot aus - GUI-Tests laufen auf einem
 # virtuellen Bildschirm (Xvfb), auf dem Desktop öffnet sich kein Fenster. Bis zu CDT_SLOTS Läufe parallel.
 #
-#   run.sh npx playwright test …      (von irgendwo im Projekt bzw. Worktree aus)
+#   run.sh <testbefehl …>             (von irgendwo im Projekt bzw. Worktree aus)
 #   run.sh bash                        Shell im Container
 #   CDT_VERBOSE=1 run.sh …             alle Meldungen, auch GPU/D-Bus-Rauschen
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/find-config.sh"
-say() { echo "[docker-tests] $*" >&2; }
+say() { echo "[testslots] $*" >&2; }
 
 [ $# -gt 0 ] || { say "Aufruf: run.sh <testbefehl …>  (wird im App-Ordner des Projekts ausgeführt)"; exit 2; }
 command -v docker >/dev/null 2>&1 || { say "docker nicht gefunden - Docker Desktop installieren"; exit 3; }
@@ -38,14 +38,14 @@ case "$COMMON" in */.git) BASE="$(dirname "$COMMON")" ;; *) BASE="$TOP" ;; esac
 PROJECT="$(basename "$BASE" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_.\n-' '-')"
 
 # Image für diese Playwright-Version - beim ersten Mal automatisch bauen
-IMAGE="claude-docker-tests:pw-$PW"
+IMAGE="testslots:pw-$PW"
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
     say "baue Image $IMAGE (einmalig, ein paar Minuten) ..."
     docker build --build-arg PW="$PW" -t "$IMAGE" "$HERE/../docker" >&2
 fi
 
 # freien Slot suchen und sperren (mkdir ist atomar); Slots gelten für den ganzen Rechner
-LOCKROOT="${TMPDIR:-/tmp}/claude-docker-tests-slots"
+LOCKROOT="${TMPDIR:-/tmp}/testslots-slots"
 mkdir -p "$LOCKROOT"
 slot=""
 while [ -z "$slot" ]; do
@@ -57,7 +57,7 @@ while [ -z "$slot" ]; do
     done
     [ -n "$slot" ] || { say "alle $SLOTS Slots belegt - warte ..."; sleep 5; }
 done
-name="claude-docker-tests-slot-$slot"
+name="testslots-slot-$slot"
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$LOCKROOT/slot-$slot"' EXIT
 docker rm -f "$name" >/dev/null 2>&1 || true
 

@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# SessionStart: In Projekten mit .docker-tests.json erfährt Claude gleich zu Beginn, wie hier getestet wird.
-HERE="$(cd "$(dirname "$0")" && pwd)"
-. "$HERE/find-config.sh"
-cdt_find_config "${CLAUDE_PROJECT_DIR:-$PWD}"
-[ -n "$CONF" ] || exit 0
-echo "GUI-/Electron-/Playwright-Tests laufen in diesem Projekt in Docker (Plugin docker-tests, Einstellung: $CONF): \"$HERE/run.sh\" <testbefehl> - von irgendwo im Projekt/Worktree, der Befehl läuft im App-Ordner; mehrere Befehle mit bash -c \"… && …\". Mehrere Sessions bekommen automatisch eigene Slots. Direkte Aufrufe (z. B. npx playwright test) werden abgefangen. Nur für Tests, die echte Mac-Hardware oder das gepackte Mac-Programm brauchen: CDT_LOCAL=1 vor den Befehl."
