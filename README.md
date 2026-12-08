@@ -24,7 +24,7 @@ sessions, for example one per Git worktree, can test at the same time, each in i
 | **Your desktop** | The app under test opens its windows and grabs focus | Nothing opens, you keep working |
 | **Several sessions** | Tests fight over ports, profiles and the screen | Each session gets its own slot with its own network |
 | **Where tests run** | On your Mac | In a Linux container on a virtual display (Xvfb) |
-| **Mac-only tests** | Run as usual | Still possible: put `CDT_LOCAL=1` in front of the command |
+| **Mac-only tests** | Run as usual | Only with your approval: put `CDT_LOCAL=1` in front of the command |
 
 ## How it works
 
@@ -184,7 +184,7 @@ minutes: it builds the image and installs the slot's `node_modules`. After that 
 
 | Environment variable | Effect |
 | :- | :- |
-| `CDT_LOCAL=1` | Run this command on the desktop as before, e.g. for tests that need macOS hardware |
+| `CDT_LOCAL=1` | Run this command on the desktop as before - Claude Code asks you to approve it first |
 | `CDT_VERBOSE=1` | Show the full container output, including GPU and D-Bus messages |
 | `CDT_NO_VIEW=1` | Start this run without the live view |
 | `CDT_SLOTS`, `CDT_MEM` | Override `slots` and `memory` for one run |
