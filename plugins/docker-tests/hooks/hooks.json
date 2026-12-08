@@ -1,0 +1,11 @@
+{
+  "description": "Leitet GUI-Tests in Projekten mit .docker-tests.json in Docker-Slots um",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\"", "timeout": 10 }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh\"", "timeout": 15 }] }
+    ]
+  }
+}
