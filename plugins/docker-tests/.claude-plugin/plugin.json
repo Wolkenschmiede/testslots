@@ -1,0 +1,6 @@
+{
+  "name": "docker-tests",
+  "version": "0.1.0",
+  "description": "GUI-/Electron-/Playwright-Tests von Claude Code in Docker-Slots statt auf dem Desktop - bis zu 10 parallel, kein Fenster springt auf.",
+  "author": { "name": "Wolkenschmiede" }
+}
